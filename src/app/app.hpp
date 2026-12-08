@@ -1,16 +1,15 @@
 #pragma once
 
-#include "../platform/context/contextManager.hpp"
-#include "../platform/window/sdlWindow.hpp"
-#include "../platform/rendering/renderManager.hpp"
-#include "../platform/gui/guiManager.hpp"
-#include "../platform/events/eventsManager.hpp"
+#include <memory>
 
 #include "../core/config/configs.hpp"
-
+#include "../game/game.hpp"
+#include "../game/logic/storagePaths.hpp"
 #include "../logic/input/inputManager.hpp"
-
-#include "../entities/primitive/entity.hpp"
+#include "../platform/events/eventsManager.hpp"
+#include "../platform/rendering/renderManager.hpp"
+#include "../platform/window/sdlWindow.hpp"
+#include "../core/dataTipes/resolution.hpp"
 
 class ADN_ENGINE {
 public:
@@ -20,26 +19,24 @@ public:
     void run();
 
 private:
+    void update();
+    void render();
+
     Configs configs {};
 
     Input input {};
 
+    puzzletecore::StoragePaths paths_ {"./data"};
+
     Viewport viewport {nullptr, configs.HD, configs.HD, 16.0f / 9.0f};
 
-    bool done;
-
-    void update();
-    void render();
-
-    Context context {};
+    bool done = false;
 
     Window window {"ADN_ENGINE", viewport.windowResolution};
 
     Render renderer {window.getRenderer(), input.getSystemInputs()};
 
-    GUI gui {window.getWindow(), window.getRenderer(), window.getScale()};
-
     Events events {};
 
-    Entity entity {};
+    std::unique_ptr<puzzletecore::Game> game_;
 };

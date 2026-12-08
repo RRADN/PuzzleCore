@@ -3,11 +3,14 @@
 Events::Events() {};
 
 bool Events::update() {
-    while (SDL_PollEvent(sdl.getEvents())) {
+    bool shouldClose = false;
+    SDL_Event event {};
 
-        gui.update(sdl.getEvents());
-
-        return sdl.update();
+    while (SDL_PollEvent(&event)) {
+        gui.update(&event);
+        if (sdl.update(event)) {
+            shouldClose = true;
+        }
     }
-    return false;
+    return shouldClose;
 }

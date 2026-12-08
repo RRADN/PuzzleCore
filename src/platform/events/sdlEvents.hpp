@@ -7,14 +7,10 @@ public:
     sdlEvents();
     ~sdlEvents() = default;
 
-    SDL_Event* getEvents();
-
-    bool update();
+    bool update(const SDL_Event& event);
 
 private:
     bool shouldClose;
 
-    SDL_Event event {};
-
-    void inputCase();
+    void inputCase(const SDL_Event& event);
 };

@@ -8,7 +8,6 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     # On Linux, use your package manager to fetch SDL Libraries
     find_package(SDL3 REQUIRED)
     find_package(SDL3_image REQUIRED)
-    find_package(SDL3_ttf REQUIRED)
     find_package(Python3 REQUIRED)
 
     if (NOT SDL3_FOUND)
@@ -22,8 +21,37 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Windows")
 
     set(SDL3_IMAGE_INCLUDE_DIR ${CMAKE_SOURCE_DIR}/external/SDL3_image/include)
     set(SDL3_IMAGE_LIBRARY ${CMAKE_SOURCE_DIR}/external/SDL3_image/lib/x64/SDL3_image.lib)
-    include_directories(${SDL3_IMAGE_INCLUDE_DIR}) 
+    include_directories(${SDL3_INCLUDE_DIR}) 
 endif()
+
+# PuzzleCore gameplay logic (no SDL dependencies, unit tested on its own)
+set(GAME_LOGIC_SOURCES
+    src/game/logic/level.cpp
+    src/game/logic/profile.cpp
+    src/game/logic/bottle.cpp
+    src/game/logic/board.cpp
+    src/game/logic/levelCatalog.cpp
+    src/game/logic/gameSession.cpp
+    src/game/logic/profileStore.cpp
+    src/game/logic/saveGame.cpp
+    src/game/logic/historyStore.cpp
+    src/game/logic/storagePaths.cpp
+    src/game/logic/starRating.cpp
+    src/game/util/textUtils.cpp
+)
+
+# PuzzleCore game layer (SDL3 rendering, input and game flow)
+set(GAME_SOURCES
+    src/core/timer/timer.cpp
+
+    src/logic/input/mouse.cpp
+
+    src/game/render/textRenderer.cpp
+    src/game/render/boardRenderer.cpp
+    src/game/render/uiRenderer.cpp
+    src/game/render/pourAnimation.cpp
+    src/game/game.cpp
+)
 
 add_executable(${PROJECT_NAME}
     #app
@@ -68,7 +96,36 @@ add_executable(${PROJECT_NAME}
     #input logic
     src/logic/input/inputManager.cpp
     src/logic/input/keysManager.cpp
+
+    #game
+    ${GAME_LOGIC_SOURCES}
+    ${GAME_SOURCES}
 )
+
+#headless logic tests (no SDL)
+add_executable(puzzlecore_tests
+    tests/test_main.cpp
+    tests/test_core.cpp
+    tests/test_persistence.cpp
+    tests/test_session.cpp
+    ${GAME_LOGIC_SOURCES}
+)
+
+target_include_directories(puzzlecore_tests PRIVATE
+    ${CMAKE_SOURCE_DIR}/src
+    ${CMAKE_SOURCE_DIR}/src/game
+    ${CMAKE_SOURCE_DIR}/tests
+)
+
+target_include_directories(${PROJECT_NAME} PRIVATE
+    ${CMAKE_SOURCE_DIR}/src
+    ${CMAKE_SOURCE_DIR}/src/game
+)
+
+include(CTest)
+if(BUILD_TESTING)
+    add_test(NAME puzzlecore_logic COMMAND puzzlecore_tests)
+endif()
 
 #imgui
 set(IMGUI_DIR ${CMAKE_SOURCE_DIR}/external/imgui)
@@ -89,6 +146,9 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     ${IMGUI_DIR}
     ${IMGUI_DIR}/backends
 )
+
+target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_17)
+target_compile_features(puzzlecore_tests PRIVATE cxx_std_17)
 
 #script execute
 add_custom_target(generate_assets ALL
@@ -124,7 +184,6 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_link_libraries(${PROJECT_NAME} PRIVATE
     SDL3::SDL3 
     SDL3_image::SDL3_image
-    SDL3_ttf::SDL3_ttf
     )
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Windows")
     target_link_libraries(${PROJECT_NAME} ${SDL3_LIBRARY} ${SDL3_IMAGE_LIBRARY})
@@ -142,4 +201,3 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
     ${CMAKE_SOURCE_DIR}/assets $<TARGET_FILE_DIR:${PROJECT_NAME}>/assets
 )
-

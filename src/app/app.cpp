@@ -1,21 +1,33 @@
 #include "app.hpp"
 
+#include <SDL3/SDL.h>
+
+#include <stdexcept>
+
 ADN_ENGINE::ADN_ENGINE() {
-    viewport.texture = renderer.getViewportTexture();
-    gui.setupScene(viewport);
-    gui.setRect(entity.getRect());
+    if (SDL_Init(SDL_INIT_VIDEO) < 0) {
+        throw std::runtime_error(SDL_GetError());
+    }
+    if (SDL_InitSubSystem(SDL_INIT_EVENTS) < 0) {
+        throw std::runtime_error(SDL_GetError());
+    }
+
+    done = false;
+    game_ = std::make_unique<puzzletecore::Game>(renderer, input, paths_);
 }
 
-void ADN_ENGINE::run(){
+void ADN_ENGINE::run() {
     window.show();
 
     while (!done) {
-        window.clear();
+        update();
+        render();
 
-        ADN_ENGINE::update();
-        ADN_ENGINE::render();
-        
         window.present();
+    }
+
+    if (game_) {
+        game_->onExit();
     }
 }
 
@@ -23,16 +35,19 @@ void ADN_ENGINE::update() {
     done = events.update();
 
     input.update();
-    gui.update();
 
+    if (game_) {
+        game_->update();
+    }
 }
 
 void ADN_ENGINE::render() {
     renderer.setRenderTarget();
 
-    renderer.draw(ScreensID::Adn_black); 
+    if (game_) {
+        game_->render();
+    }
 
-    renderer.draw(entity.getID(), entity.getRect());
-
-    renderer.setDefaultTarget(); 
+    renderer.setDefaultTarget();
+    renderer.presentViewport();
 }

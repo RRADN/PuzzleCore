@@ -12,8 +12,17 @@ Action& Input::getActions() {
     return actions;
 }
 
+Keys& Input::getKeys() {
+    return keys;
+}
+
+Mouse& Input::getMouse() {
+    return mouse;
+}
+
 void Input::update() {
     keys.update();
+    mouse.update();
     systemUpdate();
     gameUpdate();
 }

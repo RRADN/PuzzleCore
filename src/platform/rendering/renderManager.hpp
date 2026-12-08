@@ -22,8 +22,13 @@ public:
 
     void setRenderTarget();
     void setDefaultTarget();
+    void presentViewport();
     
-    SDL_Texture* getViewportTexture();
+    SDL_Renderer* getRenderer();
+
+    void clear(SDL_Color color);
+    void fillRect(const SDL_FRect& rect, SDL_Color color);
+    void drawRectOutline(const SDL_FRect& rect, SDL_Color color, float thickness = 1.0f);
     
 private:
     SystemInputs* inputs;
