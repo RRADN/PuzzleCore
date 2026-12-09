@@ -15,6 +15,13 @@ public:
     void update();
     void setLogicalPosition(SDL_Renderer* renderer);
 
+    // Automation/testing hooks: move the pointer or change the left button
+    // state without polling SDL. The game still calls
+    // setLogicalPosition each frame to map window coordinates to logical ones.
+    void injectMove(float windowX, float windowY);
+    void injectPress();
+    void injectRelease();
+
     float x() const;
     float y() const;
     float logicalX() const;

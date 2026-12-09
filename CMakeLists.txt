@@ -117,6 +117,27 @@ target_include_directories(puzzlecore_tests PRIVATE
     ${CMAKE_SOURCE_DIR}/tests
 )
 
+# Headless integration smoke test: the same Window/Render/Input/Game objects
+# as the app, clicked through the real screens with the SDL dummy driver.
+add_executable(puzzlecore_smoke
+    tests/smoke_game.cpp
+    src/platform/window/sdlWindow.cpp
+    src/platform/rendering/renderManager.cpp
+    src/platform/rendering/textures/textureManager.cpp
+    src/logic/input/inputManager.cpp
+    src/logic/input/keysManager.cpp
+    ${GAME_LOGIC_SOURCES}
+    ${GAME_SOURCES}
+)
+
+target_include_directories(puzzlecore_smoke PRIVATE
+    ${CMAKE_SOURCE_DIR}/src
+    ${CMAKE_SOURCE_DIR}/src/game
+)
+
+target_compile_features(puzzlecore_tests PRIVATE cxx_std_17)
+target_compile_features(puzzlecore_smoke PRIVATE cxx_std_17)
+
 target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_SOURCE_DIR}/src
     ${CMAKE_SOURCE_DIR}/src/game
@@ -125,6 +146,11 @@ target_include_directories(${PROJECT_NAME} PRIVATE
 include(CTest)
 if(BUILD_TESTING)
     add_test(NAME puzzlecore_logic COMMAND puzzlecore_tests)
+    add_test(NAME puzzlecore_smoke COMMAND puzzlecore_smoke)
+    set_tests_properties(puzzlecore_smoke PROPERTIES
+        ENVIRONMENT "SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy"
+        TIMEOUT 30
+    )
 endif()
 
 #imgui
@@ -185,8 +211,14 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     SDL3::SDL3 
     SDL3_image::SDL3_image
     )
+
+target_link_libraries(puzzlecore_smoke PRIVATE
+    SDL3::SDL3
+    SDL3_image::SDL3_image
+    )
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Windows")
     target_link_libraries(${PROJECT_NAME} ${SDL3_LIBRARY} ${SDL3_IMAGE_LIBRARY})
+    target_link_libraries(puzzlecore_smoke ${SDL3_LIBRARY} ${SDL3_IMAGE_LIBRARY})
 
     add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different

@@ -32,7 +32,18 @@ void ADN_ENGINE::run() {
 }
 
 void ADN_ENGINE::update() {
-    done = events.update();
+    // The game renders through the engine renderer; the legacy ImGui GUI is
+    // not initialized by this app. Handle SDL events directly instead of
+    // routing them through guiEvents (which would call ImGui with no context).
+    bool shouldClose = false;
+    SDL_Event event {};
+
+    while (SDL_PollEvent(&event)) {
+        if (sdlEvents_.update(event)) {
+            shouldClose = true;
+        }
+    }
+    done = shouldClose;
 
     input.update();
 

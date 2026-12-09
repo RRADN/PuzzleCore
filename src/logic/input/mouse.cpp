@@ -54,6 +54,21 @@ float Mouse::logicalY() const {
     return logicalY_;
 }
 
+void Mouse::injectMove(float windowX, float windowY) {
+    windowX_ = windowX;
+    windowY_ = windowY;
+}
+
+void Mouse::injectPress() {
+    previousLeftState_ = leftState_;
+    leftState_ = 1;
+}
+
+void Mouse::injectRelease() {
+    previousLeftState_ = leftState_;
+    leftState_ = 0;
+}
+
 bool Mouse::leftPressed() const {
     return leftState_ != 0 && previousLeftState_ == 0;
 }

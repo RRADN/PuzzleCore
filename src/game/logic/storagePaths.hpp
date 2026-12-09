@@ -6,8 +6,8 @@ namespace puzzletecore {
 
 // Filesystem layout for the local data (profiles, history, settings).
 //
-// The root is expected to end with a separator; Game builds it from
-// SDL_GetBasePath() + "data/". Tests pass a temporary folder.
+// The root is expected to end with a separator; the app passes "./data/" and
+// tests pass a temporary folder.
 class StoragePaths {
 public:
     explicit StoragePaths(std::string root);

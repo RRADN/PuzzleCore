@@ -6,7 +6,7 @@
 #include "../game/game.hpp"
 #include "../game/logic/storagePaths.hpp"
 #include "../logic/input/inputManager.hpp"
-#include "../platform/events/eventsManager.hpp"
+#include "../platform/events/sdlEvents.hpp"
 #include "../platform/rendering/renderManager.hpp"
 #include "../platform/window/sdlWindow.hpp"
 #include "../core/dataTipes/resolution.hpp"
@@ -36,7 +36,7 @@ private:
 
     Render renderer {window.getRenderer(), input.getSystemInputs()};
 
-    Events events {};
+    sdlEvents sdlEvents_;
 
     std::unique_ptr<puzzletecore::Game> game_;
 };
